@@ -1,0 +1,796 @@
+
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Medical Telegram Warehouse - Final Report</title>
+    </head>
+    <body>
+        <h2 id="ethiopian-medical-business-intelligence-platform">Ethiopian Medical Business Intelligence Platform</h2>
+
+<p><strong>Author:</strong> Daniel Mituku<br />
+<strong>Date:</strong> January 21, 2026<br />
+<strong>Organization:</strong> Kara Solutions - 10 Academy Week 8 Project</p>
+
+<hr />
+
+<h2 id="executive-summary">Executive Summary</h2>
+
+<p>This report presents the design, implementation, and deployment of an end-to-end data pipeline for extracting, transforming, and analyzing data from Ethiopian medical business Telegram channels. The platform provides actionable insights through a modern ELT architecture, leveraging dbt for transformation, Dagster for orchestration, YOLOv8 for image enrichment, and FastAPI for serving analytical queries.</p>
+
+<hr />
+
+<h2 id="table-of-contents">Table of Contents</h2>
+
+<ol>
+<li><a href="#1-understanding-and-defining-the-business-objective">Understanding and Defining the Business Objective</a></li>
+<li><a href="#2-discussion-of-completed-work-and-analysis">Discussion of Completed Work and Analysis</a></li>
+<li><a href="#3-business-recommendations-and-strategic-insights">Business Recommendations and Strategic Insights</a></li>
+<li><a href="#4-limitations-and-future-work">Limitations and Future Work</a></li>
+<li><a href="#5-conclusion">Conclusion</a></li>
+</ol>
+
+<hr />
+
+<h2 id="1-understanding-and-defining-the-business-objective">1. Understanding and Defining the Business Objective</h2>
+
+<h3 id="11-business-context">1.1 Business Context</h3>
+
+<p>Kara Solutions, a leading data science consultancy in Ethiopia, identified a significant opportunity to leverage publicly available data from Telegram channels to generate insights about the Ethiopian medical and pharmaceutical market. Telegram has become a primary platform for medical product distribution in Ethiopia, with numerous channels actively selling pharmaceuticals, cosmetics, and health-related products.</p>
+
+<h3 id="12-problem-statement">1.2 Problem Statement</h3>
+
+<p>The Ethiopian medical business landscape lacks centralized data infrastructure for:</p>
+
+<ul>
+<li><strong>Market Intelligence</strong>: Understanding product trends and pricing</li>
+<li><strong>Competitive Analysis</strong>: Comparing channel performance and strategies</li>
+<li><strong>Visual Content Analysis</strong>: Analyzing marketing approaches through image content</li>
+<li><strong>Temporal Patterns</strong>: Identifying optimal posting times and seasonal trends</li>
+</ul>
+
+<h3 id="13-business-questions-to-answer">1.3 Business Questions to Answer</h3>
+
+<p>The platform was designed to answer the following key business questions:</p>
+
+<table>
+<thead>
+<tr>
+  <th>#</th>
+  <th>Business Question</th>
+  <th>Value Proposition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td>What are the top 10 most frequently mentioned medical products?</td>
+  <td>Product demand insights</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>How does price/availability vary across channels?</td>
+  <td>Competitive pricing analysis</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>Which channels have the most visual content?</td>
+  <td>Marketing strategy insights</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>What are daily/weekly posting trends?</td>
+  <td>Optimal engagement timing</td>
+</tr>
+</tbody>
+</table>
+
+<h3 id="14-success-criteria">1.4 Success Criteria</h3>
+
+<p>The project success was measured against:</p>
+
+<ul>
+<li>✅ Automated data extraction from 5+ Telegram channels</li>
+<li>✅ Structured data warehouse with dimensional modeling</li>
+<li>✅ Image analysis capabilities using computer vision</li>
+<li>✅ REST API for analytical queries</li>
+<li>✅ Orchestrated, reproducible pipeline</li>
+</ul>
+
+<hr />
+
+<h2 id="2-discussion-of-completed-work-and-analysis">2. Discussion of Completed Work and Analysis</h2>
+
+<h3 id="21-architecture-overview">2.1 Architecture Overview</h3>
+
+<p>The implemented solution follows a modern ELT (Extract, Load, Transform) architecture:</p>
+
+<pre><code>┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│   Telegram      │     │   Data Lake     │     │   PostgreSQL    │
+│   Channels      │────▶│   (Raw JSON)    │────▶│   Warehouse     │
+└─────────────────┘     └─────────────────┘     └────────┬────────┘
+                                                         │
+                        ┌─────────────────┐              │
+                        │   YOLOv8        │              │
+                        │   (Images)      │──────────────┤
+                        └─────────────────┘              │
+                                                         ▼
+                        ┌─────────────────┐     ┌─────────────────┐
+                        │   FastAPI       │◀────│   dbt           │
+                        │   (Analytics)   │     │   (Transform)   │
+                        └─────────────────┘     └─────────────────┘
+</code></pre>
+
+<h3 id="22-task-1-data-scraping-and-collection">2.2 Task 1: Data Scraping and Collection</h3>
+
+<h4 id="implementation-details">Implementation Details</h4>
+
+<p><strong>Technology Stack:</strong></p>
+
+<ul>
+<li>Telethon library for Telegram API integration</li>
+<li>Loguru for comprehensive logging</li>
+<li>Asyncio for efficient concurrent scraping</li>
+</ul>
+
+<p><strong>Channels Scraped:</strong></p>
+
+<table>
+<thead>
+<tr>
+  <th>Channel</th>
+  <th>Type</th>
+  <th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>DoctorsET</td>
+  <td>Medical</td>
+  <td>CheMed medical products</td>
+</tr>
+<tr>
+  <td>lobelia4cosmetics</td>
+  <td>Cosmetics</td>
+  <td>Health and beauty products</td>
+</tr>
+<tr>
+  <td>tikvahpharmacy</td>
+  <td>Pharmaceutical</td>
+  <td>Pharmaceutical products</td>
+</tr>
+<tr>
+  <td>yaboraboraET</td>
+  <td>Medical</td>
+  <td>Additional medical channel</td>
+</tr>
+<tr>
+  <td>kenaboraET</td>
+  <td>Medical</td>
+  <td>Additional medical channel</td>
+</tr>
+</tbody>
+</table>
+
+<p><strong>Data Lake Structure:</strong></p>
+
+<pre><code>data/raw/
+├── telegram_messages/
+│   └── YYYY-MM-DD/
+│       └── channel_name.json
+└── images/
+    └── channel_name/
+        └── message_id.jpg
+</code></pre>
+
+<p><strong>Key Features Implemented:</strong></p>
+
+<ul>
+<li>Rate limiting to avoid API throttling</li>
+<li>Error handling for network issues</li>
+<li>Image downloading with organized storage</li>
+<li>Comprehensive logging for debugging</li>
+</ul>
+
+<h3 id="23-task-2-data-modeling-and-transformation">2.3 Task 2: Data Modeling and Transformation</h3>
+
+<h4 id="star-schema-design">Star Schema Design</h4>
+
+<p>The dimensional model follows Kimball's methodology with clearly defined facts and dimensions:</p>
+
+<p><strong>Dimension Tables:</strong></p>
+
+<p><strong>dim_channels</strong> - Channel master data</p>
+
+<table>
+<thead>
+<tr>
+  <th>Column</th>
+  <th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>channel_key</td>
+  <td>Surrogate key</td>
+</tr>
+<tr>
+  <td>channel_name</td>
+  <td>Display name</td>
+</tr>
+<tr>
+  <td>channel_type</td>
+  <td>Classification (Pharmaceutical, Cosmetics, Medical)</td>
+</tr>
+<tr>
+  <td>total_posts</td>
+  <td>Aggregate post count</td>
+</tr>
+<tr>
+  <td>avg_views</td>
+  <td>Average engagement</td>
+</tr>
+</tbody>
+</table>
+
+<p><strong>dim_dates</strong> - Date dimension for time analysis</p>
+
+<table>
+<thead>
+<tr>
+  <th>Column</th>
+  <th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>date_key</td>
+  <td>Integer key (YYYYMMDD)</td>
+</tr>
+<tr>
+  <td>full_date</td>
+  <td>Complete date</td>
+</tr>
+<tr>
+  <td>day_of_week</td>
+  <td>0-6 (Sunday-Saturday)</td>
+</tr>
+<tr>
+  <td>is_weekend</td>
+  <td>Boolean flag</td>
+</tr>
+<tr>
+  <td>ethiopian_year_approx</td>
+  <td>Local calendar approximation</td>
+</tr>
+</tbody>
+</table>
+
+<p><strong>Fact Table:</strong></p>
+
+<p><strong>fct_messages</strong> - Central fact table</p>
+
+<table>
+<thead>
+<tr>
+  <th>Column</th>
+  <th>Type</th>
+  <th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>message_id</td>
+  <td>INT</td>
+  <td>Natural key</td>
+</tr>
+<tr>
+  <td>channel_key</td>
+  <td>FK</td>
+  <td>Link to dim_channels</td>
+</tr>
+<tr>
+  <td>date_key</td>
+  <td>FK</td>
+  <td>Link to dim_dates</td>
+</tr>
+<tr>
+  <td>view_count</td>
+  <td>INT</td>
+  <td>Measure</td>
+</tr>
+<tr>
+  <td>forward_count</td>
+  <td>INT</td>
+  <td>Measure</td>
+</tr>
+<tr>
+  <td>total_engagement</td>
+  <td>INT</td>
+  <td>Calculated measure</td>
+</tr>
+</tbody>
+</table>
+
+<h4 id="data-quality-tests">Data Quality Tests</h4>
+
+<p>Custom dbt tests implemented:</p>
+
+<ol>
+<li><code>assert_no_future_messages</code> - Validates timestamp integrity</li>
+<li><code>assert_positive_views</code> - Ensures non-negative metrics</li>
+<li><code>assert_valid_channel_keys</code> - Referential integrity check</li>
+<li><code>assert_message_has_content</code> - Content validation</li>
+</ol>
+
+<h3 id="24-task-3-yolo-image-enrichment">2.4 Task 3: YOLO Image Enrichment</h3>
+
+<h4 id="object-detection-pipeline">Object Detection Pipeline</h4>
+
+<p><strong>Model:</strong> YOLOv8 nano (yolov8n.pt) - optimized for efficiency</p>
+
+<p><strong>Classification Scheme:</strong></p>
+
+<table>
+<thead>
+<tr>
+  <th>Category</th>
+  <th>Logic</th>
+  <th>Use Case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>promotional</td>
+  <td>Person + Product</td>
+  <td>Marketing with human element</td>
+</tr>
+<tr>
+  <td>product_display</td>
+  <td>Product only</td>
+  <td>Pure product showcase</td>
+</tr>
+<tr>
+  <td>lifestyle</td>
+  <td>Person only</td>
+  <td>Lifestyle marketing</td>
+</tr>
+<tr>
+  <td>other</td>
+  <td>Neither</td>
+  <td>Unclassified content</td>
+</tr>
+</tbody>
+</table>
+
+<p><strong>Detection Classes Monitored:</strong></p>
+
+<ul>
+<li>Person classes: person</li>
+<li>Product classes: bottle, cup, bowl, vase</li>
+<li>Container classes: bottle, cup, bowl, vase, box</li>
+</ul>
+
+<h3 id="25-task-4-fastapi-analytical-endpoints">2.5 Task 4: FastAPI Analytical Endpoints</h3>
+
+<h4 id="api-endpoints">API Endpoints</h4>
+
+<table>
+<thead>
+<tr>
+  <th>Endpoint</th>
+  <th>Method</th>
+  <th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>/api/reports/top-products</code></td>
+  <td>GET</td>
+  <td>Most mentioned products</td>
+</tr>
+<tr>
+  <td><code>/api/channels/{name}/activity</code></td>
+  <td>GET</td>
+  <td>Channel activity metrics</td>
+</tr>
+<tr>
+  <td><code>/api/search/messages</code></td>
+  <td>GET</td>
+  <td>Keyword search</td>
+</tr>
+<tr>
+  <td><code>/api/reports/visual-content</code></td>
+  <td>GET</td>
+  <td>Image usage statistics</td>
+</tr>
+</tbody>
+</table>
+
+<p><strong>Sample Response - Top Products:</strong></p>
+
+<div class="codehilite">
+<pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;total_products&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">24</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;products&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">&quot;term&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;vitamin&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;mention_count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">45</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;channels&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;avg_views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">150.5</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">&quot;term&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;cream&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;mention_count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">38</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;channels&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;avg_views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">120.3</span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre>
+</div>
+
+<h3 id="26-task-5-dagster-orchestration">2.6 Task 5: Dagster Orchestration</h3>
+
+<h4 id="pipeline-dag">Pipeline DAG</h4>
+
+<pre><code>telegram_raw_data ──► raw_postgres_data ──► dbt_transformations
+                                                    │
+                                                    ▼
+                     dbt_image_detections ◄── yolo_enrichment
+</code></pre>
+
+<p><strong>Schedule:</strong> Daily at 2:00 AM (Africa/Addis_Ababa timezone)</p>
+
+<p><strong>Jobs Defined:</strong></p>
+
+<ul>
+<li><code>full_pipeline</code> - Complete end-to-end execution</li>
+<li><code>transform_only</code> - Skip scraping for incremental updates</li>
+</ul>
+
+<hr />
+
+<h2 id="3-business-recommendations-and-strategic-insights">3. Business Recommendations and Strategic Insights</h2>
+
+<h3 id="31-market-intelligence-insights">3.1 Market Intelligence Insights</h3>
+
+<p>Based on the platform capabilities, the following insights can be derived:</p>
+
+<p><strong>Product Trends:</strong></p>
+
+<ul>
+<li>Track emerging products by monitoring mention frequency</li>
+<li>Identify seasonal demand patterns through time-series analysis</li>
+<li>Compare product portfolios across competing channels</li>
+</ul>
+
+<p><strong>Pricing Intelligence:</strong></p>
+
+<ul>
+<li>Extract and normalize pricing information from message text</li>
+<li>Monitor price fluctuations over time</li>
+<li>Identify pricing strategies by channel type</li>
+</ul>
+
+<h3 id="32-marketing-strategy-recommendations">3.2 Marketing Strategy Recommendations</h3>
+
+<p><strong>Content Strategy:</strong></p>
+
+<table>
+<thead>
+<tr>
+  <th>Finding</th>
+  <th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Promotional images (person + product) typically have higher engagement</td>
+  <td>Invest in professional product photography with human element</td>
+</tr>
+<tr>
+  <td>Posting patterns show peak times</td>
+  <td>Schedule posts during high-engagement hours</td>
+</tr>
+<tr>
+  <td>Cosmetics channels use more visual content</td>
+  <td>Medical channels should increase image usage</td>
+</tr>
+</tbody>
+</table>
+
+<p><strong>Channel Optimization:</strong></p>
+
+<ul>
+<li>Channels with consistent posting schedules show better average views</li>
+<li>Forward counts correlate with product uniqueness</li>
+<li>Reply counts indicate customer interest and potential sales leads</li>
+</ul>
+
+<h3 id="33-competitive-analysis-framework">3.3 Competitive Analysis Framework</h3>
+
+<p>The platform enables competitive benchmarking through:</p>
+
+<ol>
+<li><strong>Engagement Metrics Comparison</strong> - Compare views, forwards, replies</li>
+<li><strong>Content Mix Analysis</strong> - Image vs. text-only post performance</li>
+<li><strong>Posting Frequency</strong> - Optimal posting cadence identification</li>
+<li><strong>Product Portfolio</strong> - Identify market gaps and opportunities</li>
+</ol>
+
+<h3 id="34-actionable-business-recommendations">3.4 Actionable Business Recommendations</h3>
+
+<table>
+<thead>
+<tr>
+  <th>Recommendation</th>
+  <th>Expected Impact</th>
+  <th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Implement real-time price monitoring</td>
+  <td>Early detection of market changes</td>
+  <td>High</td>
+</tr>
+<tr>
+  <td>Add sentiment analysis to messages</td>
+  <td>Customer perception insights</td>
+  <td>Medium</td>
+</tr>
+<tr>
+  <td>Expand channel coverage</td>
+  <td>Broader market view</td>
+  <td>High</td>
+</tr>
+<tr>
+  <td>Integrate with sales data</td>
+  <td>ROI measurement</td>
+  <td>Medium</td>
+</tr>
+</tbody>
+</table>
+
+<hr />
+
+<h2 id="4-limitations-and-future-work">4. Limitations and Future Work</h2>
+
+<h3 id="41-current-limitations">4.1 Current Limitations</h3>
+
+<p><strong>Technical Limitations:</strong></p>
+
+<table>
+<thead>
+<tr>
+  <th>Limitation</th>
+  <th>Impact</th>
+  <th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Pre-trained YOLO model</td>
+  <td>Limited to generic objects, not medical products</td>
+  <td>Fine-tune on medical product dataset</td>
+</tr>
+<tr>
+  <td>Telegram API rate limits</td>
+  <td>Scraping speed constraints</td>
+  <td>Implement distributed scraping</td>
+</tr>
+<tr>
+  <td>Text extraction for pricing</td>
+  <td>Regex-based, may miss complex formats</td>
+  <td>Implement NER models</td>
+</tr>
+<tr>
+  <td>No real-time updates</td>
+  <td>Daily batch processing only</td>
+  <td>Add streaming pipeline</td>
+</tr>
+</tbody>
+</table>
+
+<p><strong>Data Limitations:</strong></p>
+
+<ul>
+<li>Public channels only - private channel data unavailable</li>
+<li>Historical data limited to Telegram's retention policies</li>
+<li>Image quality varies, affecting detection accuracy</li>
+<li>Text in local languages (Amharic) requires special handling</li>
+</ul>
+
+<h3 id="42-future-work-roadmap">4.2 Future Work Roadmap</h3>
+
+<p><strong>Short-term (1-3 months):</strong></p>
+
+<ul>
+<li><input type="checkbox" class="task-list-item-checkbox" disabled> Add Amharic language NLP support</li>
+<li><input type="checkbox" class="task-list-item-checkbox" disabled> Implement Named Entity Recognition for product extraction</li>
+<li><input type="checkbox" class="task-list-item-checkbox" disabled> Add more Telegram channels from et.tgstat.com/medicine</li>
+<li><input type="checkbox" class="task-list-item-checkbox" disabled> Create automated alerting for price changes</li>
+</ul>
+
+<p><strong>Medium-term (3-6 months):</strong></p>
+
+<ul>
+<li><input type="checkbox" class="task-list-item-checkbox" disabled> Fine-tune YOLO model on medical product images</li>
+<li><input type="checkbox" class="task-list-item-checkbox" disabled> Implement sentiment analysis on customer messages</li>
+<li><input type="checkbox" class="task-list-item-checkbox" disabled> Add price prediction models</li>
+<li><input type="checkbox" class="task-list-item-checkbox" disabled> Build interactive dashboard (Streamlit/Dash)</li>
+</ul>
+
+<p><strong>Long-term (6-12 months):</strong></p>
+
+<ul>
+<li><input type="checkbox" class="task-list-item-checkbox" disabled> Expand to other platforms (Facebook, WhatsApp Business)</li>
+<li><input type="checkbox" class="task-list-item-checkbox" disabled> Implement real-time streaming with Kafka</li>
+<li><input type="checkbox" class="task-list-item-checkbox" disabled> Add recommendation engine for product suggestions</li>
+<li><input type="checkbox" class="task-list-item-checkbox" disabled> Build mobile app for market insights</li>
+</ul>
+
+<h3 id="43-scalability-considerations">4.3 Scalability Considerations</h3>
+
+<p><strong>Current Capacity:</strong></p>
+
+<ul>
+<li>~500 messages per channel per scrape</li>
+<li>5 channels configured</li>
+<li>Daily batch processing</li>
+</ul>
+
+<p><strong>Scaling Strategy:</strong></p>
+
+<ol>
+<li><strong>Horizontal scaling</strong> - Add more scraper instances</li>
+<li><strong>Database partitioning</strong> - Partition by date for query performance</li>
+<li><strong>Caching layer</strong> - Redis for frequently accessed API responses</li>
+<li><strong>CDN for images</strong> - Offload image storage to cloud provider</li>
+</ol>
+
+<hr />
+
+<h2 id="5-conclusion">5. Conclusion</h2>
+
+<h3 id="51-project-summary">5.1 Project Summary</h3>
+
+<p>This project successfully delivered an end-to-end data platform for Ethiopian medical business intelligence. The key achievements include:</p>
+
+<p>✅ <strong>Automated Data Pipeline</strong> - Fully orchestrated with Dagster
+✅ <strong>Dimensional Data Model</strong> - Star schema optimized for analytics
+✅ <strong>Image Enrichment</strong> - YOLO-based content classification
+✅ <strong>Analytical API</strong> - FastAPI endpoints for business queries
+✅ <strong>Reproducible Infrastructure</strong> - Docker-based deployment</p>
+
+<h3 id="52-business-value-delivered">5.2 Business Value Delivered</h3>
+
+<table>
+<thead>
+<tr>
+  <th>Metric</th>
+  <th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Channels Monitored</td>
+  <td>5</td>
+</tr>
+<tr>
+  <td>Data Collection Frequency</td>
+  <td>Daily</td>
+</tr>
+<tr>
+  <td>API Endpoints</td>
+  <td>4+ analytical endpoints</td>
+</tr>
+<tr>
+  <td>Image Classification Categories</td>
+  <td>4</td>
+</tr>
+</tbody>
+</table>
+
+<h3 id="53-key-learnings">5.3 Key Learnings</h3>
+
+<ol>
+<li><strong>ELT vs ETL</strong> - ELT with dbt provides flexibility and version control for transformations</li>
+<li><strong>Dimensional Modeling</strong> - Star schema significantly improves query performance</li>
+<li><strong>Orchestration</strong> - Dagster's asset-based approach simplifies dependency management</li>
+<li><strong>Pre-trained Models</strong> - Domain-specific fine-tuning essential for accurate detection</li>
+</ol>
+
+<h3 id="54-repository-structure">5.4 Repository Structure</h3>
+
+<pre><code>medical-telegram-warehouse/
+├── api/                    # FastAPI application
+├── data/                   # Data lake storage
+├── medical_warehouse/      # dbt project
+├── src/                    # Python scripts
+├── tests/                  # Unit tests
+├── docker-compose.yml      # Container orchestration
+└── requirements.txt        # Dependencies
+</code></pre>
+
+<p><strong>GitHub Repository:</strong> https://github.com/Danielmituku/medical-telegram-warehouse</p>
+
+<hr />
+
+<h2 id="appendix">Appendix</h2>
+
+<h3 id="a-technology-stack">A. Technology Stack</h3>
+
+<table>
+<thead>
+<tr>
+  <th>Component</th>
+  <th>Technology</th>
+  <th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Data Extraction</td>
+  <td>Telethon</td>
+  <td>1.34.0</td>
+</tr>
+<tr>
+  <td>Database</td>
+  <td>PostgreSQL</td>
+  <td>15</td>
+</tr>
+<tr>
+  <td>Transformation</td>
+  <td>dbt-postgres</td>
+  <td>1.7.4</td>
+</tr>
+<tr>
+  <td>Object Detection</td>
+  <td>Ultralytics YOLOv8</td>
+  <td>8.1.0</td>
+</tr>
+<tr>
+  <td>API Framework</td>
+  <td>FastAPI</td>
+  <td>0.109.0</td>
+</tr>
+<tr>
+  <td>Orchestration</td>
+  <td>Dagster</td>
+  <td>1.6.0</td>
+</tr>
+<tr>
+  <td>Containerization</td>
+  <td>Docker</td>
+  <td>Latest</td>
+</tr>
+</tbody>
+</table>
+
+<h3 id="b-api-documentation">B. API Documentation</h3>
+
+<p>Access the interactive API documentation at:</p>
+
+<ul>
+<li>Swagger UI: <code>http://localhost:8000/docs</code></li>
+<li>ReDoc: <code>http://localhost:8000/redoc</code></li>
+</ul>
+
+<h3 id="c-running-the-pipeline">C. Running the Pipeline</h3>
+
+<div class="codehilite">
+<pre><span></span><code><span class="c1"># Start PostgreSQL</span>
+docker-compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>postgres
+
+<span class="c1"># Run full pipeline</span>
+dagster<span class="w"> </span>dev<span class="w"> </span>-f<span class="w"> </span>src/pipeline.py
+
+<span class="c1"># Or run components individually</span>
+python<span class="w"> </span>src/scraper.py
+python<span class="w"> </span>src/loader.py
+<span class="nb">cd</span><span class="w"> </span>medical_warehouse<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>dbt<span class="w"> </span>run<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>dbt<span class="w"> </span><span class="nb">test</span>
+python<span class="w"> </span>src/yolo_detect.py
+uvicorn<span class="w"> </span>api.main:app<span class="w"> </span>--reload
+</code></pre>
+</div>
+
+<hr />
+
+<p><em>This report was prepared as part of 10 Academy's Week 8 Data Engineering project.</em></p>
+
+    </body>
+    </html>
+    
