@@ -1,0 +1,49 @@
+name: 'medical_warehouse'
+version: '1.0.0'
+config-version: 2
+
+# This setting configures which "profile" dbt uses for this project.
+profile: 'medical_warehouse'
+
+# These configurations specify where dbt should look for different types of files.
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Model configurations
+models:
+  medical_warehouse:
+    # Staging models - cleaned raw data
+    staging:
+      +materialized: view
+      +schema: staging
+      +tags: ['staging']
+    
+    # Mart models - star schema (facts & dimensions)
+    marts:
+      +materialized: table
+      +schema: marts
+      +tags: ['marts']
+
+# Variables
+vars:
+  # Date range for filtering (can be overridden at runtime)
+  start_date: '2024-01-01'
+  end_date: '2099-12-31'
+
+# Seeds configuration
+seeds:
+  medical_warehouse:
+    +schema: seeds
+
+# Test configurations
+tests:
+  medical_warehouse:
+    +store_failures: true

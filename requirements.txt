@@ -1,0 +1,42 @@
+# Telegram Scraping
+telethon==1.34.0
+python-dotenv==1.0.0
+
+# Database
+psycopg2-binary==2.9.9
+sqlalchemy==2.0.25
+
+# dbt
+dbt-postgres==1.7.4
+
+# YOLO Object Detection
+ultralytics==8.1.0
+opencv-python==4.9.0.80
+Pillow==10.2.0
+
+# API
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+pydantic==2.5.3
+
+# Orchestration
+dagster==1.6.0
+dagster-webserver==1.6.0
+dagster-postgres==0.22.0
+
+# Data Processing
+pandas==2.1.4
+numpy==1.26.3
+
+# Testing
+pytest==7.4.4
+pytest-asyncio==0.23.3
+httpx==0.26.0
+
+# Logging
+loguru==0.7.2
+
+# Utilities
+tqdm==4.66.1
+aiofiles==23.2.1
+

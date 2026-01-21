@@ -1,0 +1,70 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw data loaded from the data lake (JSON files)"
+    database: "{{ env_var('POSTGRES_DB', 'medical_warehouse') }}"
+    schema: raw
+    tables:
+      - name: telegram_messages
+        description: "Raw Telegram messages scraped from medical channels"
+        columns:
+          - name: id
+            description: "Auto-generated primary key"
+          - name: message_id
+            description: "Unique message ID from Telegram"
+          - name: channel_name
+            description: "Name of the Telegram channel"
+          - name: channel_username
+            description: "Username/handle of the channel"
+          - name: message_date
+            description: "Timestamp when message was posted"
+          - name: message_text
+            description: "Full text content of the message"
+          - name: has_media
+            description: "Whether message contains media"
+          - name: media_type
+            description: "Type of media (photo, video, etc.)"
+          - name: image_path
+            description: "Local path to downloaded image"
+          - name: views
+            description: "Number of views on the message"
+          - name: forwards
+            description: "Number of times message was forwarded"
+          - name: replies
+            description: "Number of replies to the message"
+          - name: edit_date
+            description: "Timestamp of last edit"
+          - name: raw_json
+            description: "Original JSON from Telegram API"
+          - name: scraped_at
+            description: "When the message was scraped"
+        
+      - name: yolo_detections
+        description: "Object detection results from YOLO analysis"
+        columns:
+          - name: id
+            description: "Auto-generated primary key"
+          - name: message_id
+            description: "Reference to telegram message"
+          - name: channel_name
+            description: "Channel name for joining"
+          - name: image_path
+            description: "Path to analyzed image"
+          - name: detected_class
+            description: "Class label detected by YOLO"
+          - name: confidence
+            description: "Detection confidence score (0-1)"
+          - name: bbox_x1
+            description: "Bounding box X1 coordinate"
+          - name: bbox_y1
+            description: "Bounding box Y1 coordinate"
+          - name: bbox_x2
+            description: "Bounding box X2 coordinate"
+          - name: bbox_y2
+            description: "Bounding box Y2 coordinate"
+          - name: image_category
+            description: "Categorization (promotional, product_display, lifestyle, other)"
+          - name: detected_at
+            description: "When detection was performed"
+

@@ -1,0 +1,81 @@
+# Environment
+.env
+.env.local
+.env.*.local
+venv/
+env/
+.venv/
+ENV/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+.vscode/*
+!.vscode/settings.json
+
+# Data - Keep structure but ignore actual data
+data/raw/telegram_messages/**/*.json
+data/raw/images/**/*.jpg
+data/raw/images/**/*.png
+data/raw/images/**/*.jpeg
+!data/raw/telegram_messages/.gitkeep
+!data/raw/images/.gitkeep
+
+# Logs
+logs/*.log
+
+# dbt
+medical_warehouse/target/
+medical_warehouse/dbt_packages/
+medical_warehouse/logs/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# YOLO
+*.pt
+runs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
