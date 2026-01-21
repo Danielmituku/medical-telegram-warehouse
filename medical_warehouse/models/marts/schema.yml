@@ -1,0 +1,190 @@
+version: 2
+
+models:
+  - name: dim_channels
+    description: |
+      Dimension table containing information about each Telegram channel.
+      Includes channel metadata, classification, and aggregate statistics.
+      
+      Channel types are classified as:
+      - Pharmaceutical: Channels with 'pharma' in name
+      - Cosmetics: Channels with 'cosmetic' or 'lobelia' in name
+      - Medical: Channels with 'doctor', 'med', or 'health' in name
+      - General: All other channels
+      
+    columns:
+      - name: channel_key
+        description: "Surrogate key for the channel dimension"
+        tests:
+          - unique
+          - not_null
+          
+      - name: channel_name
+        description: "Display name of the Telegram channel"
+        tests:
+          - unique
+          - not_null
+          
+      - name: channel_username
+        description: "Username/handle of the channel"
+        
+      - name: channel_type
+        description: "Classification of channel (Pharmaceutical, Cosmetics, Medical, General)"
+        tests:
+          - accepted_values:
+              values: ['Pharmaceutical', 'Cosmetics', 'Medical', 'General']
+              
+      - name: first_post_date
+        description: "Date of the earliest message from this channel"
+        
+      - name: last_post_date
+        description: "Date of the most recent message from this channel"
+        
+      - name: days_active
+        description: "Number of days between first and last post"
+        
+      - name: total_posts
+        description: "Total number of messages from this channel"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              
+      - name: avg_views
+        description: "Average view count per message"
+        
+      - name: total_images
+        description: "Total number of messages with images"
+        
+      - name: image_percentage
+        description: "Percentage of messages that have images"
+        
+      - name: avg_message_length
+        description: "Average character count per message"
+        
+      - name: total_forwards
+        description: "Total forwards across all messages"
+
+
+  - name: dim_dates
+    description: |
+      Date dimension table for time-based analysis.
+      Contains a row for each date from 2024-01-01 to current date.
+      Includes various date attributes for flexible time analysis.
+      
+    columns:
+      - name: date_key
+        description: "Integer key in YYYYMMDD format"
+        tests:
+          - unique
+          - not_null
+          
+      - name: full_date
+        description: "Full date value"
+        tests:
+          - unique
+          - not_null
+          
+      - name: day_of_month
+        description: "Day number within the month (1-31)"
+        
+      - name: day_of_week
+        description: "Day of week (0=Sunday, 6=Saturday)"
+        tests:
+          - accepted_values:
+              values: [0, 1, 2, 3, 4, 5, 6]
+              
+      - name: day_name
+        description: "Full name of the day"
+        
+      - name: week_of_year
+        description: "Week number within the year (1-53)"
+        
+      - name: month
+        description: "Month number (1-12)"
+        
+      - name: month_name
+        description: "Full name of the month"
+        
+      - name: quarter
+        description: "Quarter number (1-4)"
+        
+      - name: year
+        description: "4-digit year"
+        
+      - name: is_weekend
+        description: "Whether the date falls on a weekend"
+        
+      - name: is_weekday
+        description: "Whether the date falls on a weekday"
+
+
+  - name: fct_messages
+    description: |
+      Central fact table containing one row per Telegram message.
+      Links to dim_channels and dim_dates via foreign keys.
+      Contains all measurable facts about each message.
+      
+      This is the primary table for analytical queries.
+      
+    columns:
+      - name: message_id
+        description: "Natural key - unique message ID from Telegram"
+        tests:
+          - not_null
+          
+      - name: channel_key
+        description: "Foreign key to dim_channels"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_channels')
+              field: channel_key
+              
+      - name: date_key
+        description: "Foreign key to dim_dates"
+        tests:
+          - relationships:
+              to: ref('dim_dates')
+              field: date_key
+              
+      - name: channel_name
+        description: "Degenerate dimension - channel name"
+        tests:
+          - not_null
+          
+      - name: message_text
+        description: "Full text content of the message"
+        
+      - name: message_length
+        description: "Character count of message text"
+        
+      - name: has_media
+        description: "Whether message contains any media"
+        
+      - name: has_image
+        description: "Whether message has a downloaded image"
+        
+      - name: view_count
+        description: "Number of views on the message"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              
+      - name: forward_count
+        description: "Number of times message was forwarded"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              
+      - name: reply_count
+        description: "Number of replies to the message"
+        
+      - name: total_engagement
+        description: "Sum of views, forwards, and replies"
+        
+      - name: post_hour
+        description: "Hour when message was posted (0-23)"
+        
+      - name: post_day_of_week
+        description: "Day of week when posted (0=Sunday)"
+

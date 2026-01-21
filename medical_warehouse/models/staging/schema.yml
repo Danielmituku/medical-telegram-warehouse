@@ -1,0 +1,90 @@
+version: 2
+
+models:
+  - name: stg_telegram_messages
+    description: |
+      Staging model for Telegram messages. Cleans and standardizes raw data
+      from the telegram_messages source table.
+      
+      Transformations applied:
+      - Cast data types (timestamps, integers)
+      - Rename columns to consistent naming
+      - Filter invalid records
+      - Add calculated fields (message_length, has_image, was_edited)
+      - Ensure non-negative engagement metrics
+      
+    columns:
+      - name: raw_id
+        description: "Original auto-generated ID from raw table"
+        
+      - name: message_id
+        description: "Unique message identifier from Telegram"
+        tests:
+          - not_null
+          
+      - name: channel_name
+        description: "Display name of the Telegram channel"
+        tests:
+          - not_null
+          
+      - name: channel_username
+        description: "Username/handle of the channel (without @)"
+        
+      - name: message_timestamp
+        description: "Full timestamp when message was posted"
+        tests:
+          - not_null
+          
+      - name: message_date
+        description: "Date portion of message timestamp"
+        
+      - name: message_text
+        description: "Full text content of the message (cleaned)"
+        
+      - name: message_length
+        description: "Character count of message text"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              
+      - name: has_media
+        description: "Whether message contains any media"
+        
+      - name: media_type
+        description: "Type of media (photo, video, etc.)"
+        
+      - name: image_path
+        description: "Local path to downloaded image file"
+        
+      - name: has_image
+        description: "Whether message has a downloaded image"
+        
+      - name: view_count
+        description: "Number of views on the message"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              
+      - name: forward_count
+        description: "Number of times message was forwarded"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              
+      - name: reply_count
+        description: "Number of replies to the message"
+        
+      - name: edit_timestamp
+        description: "When the message was last edited"
+        
+      - name: was_edited
+        description: "Whether the message was edited"
+        
+      - name: raw_json
+        description: "Original JSON data from Telegram API"
+        
+      - name: scraped_at
+        description: "When the data was scraped"
+        
+      - name: is_valid_record
+        description: "Whether the record passed validation checks"
